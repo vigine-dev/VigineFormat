@@ -203,4 +203,9 @@ if(VIGINEFORMAT_BUILD_TESTS)
         test/point_test.cpp
         test/tomlcodec_test.cpp)
     target_link_libraries(vigineformat-test PRIVATE VigineFormat::VigineFormat)
+
+    # The library as the engine uses it, for the component scenarios of test/component/uses: a program, not a suite --
+    # the scenarios run it with one command and read the JSON line it prints.
+    add_executable(vigineformat_uses test/component/uses/program/main.cpp)
+    target_link_libraries(vigineformat_uses PRIVATE VigineFormat::VigineFormat)
 endif()

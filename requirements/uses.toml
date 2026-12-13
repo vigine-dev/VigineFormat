@@ -1,0 +1,26 @@
+# What the engine (Vigine) takes from this library, each a requirement of its component scenario in test/component/uses.
+
+[[requirement]]
+id = "REQ_FORMAT_uses_001"
+text = "A tree made by the factory of createDataValueFactory (table, array, string, integer, floating, boolean, null; set and append) shall be written by the codec of createJsonCodec with JsonWriteOptions -- indented with sorted keys, and in one line with sorted keys -- and each text shall read back by parseValue to a tree equal to it."
+source = "the lead, 13.12.2026: every use from above is a scenario of the repository below; Vigine's kernel JSON (src/kernel/kerneljson.cpp: jsonCodec, dataValues) and the JSON access over it (include/vigine/core/json/jsonaccess.h: Value::table/array/..., write, pretty and compact)"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_002"
+text = "When JsonWriteOptions asks to replace text that is not UTF-8, the writer shall put U+FFFD in its place instead of failing."
+source = "the lead, 13.12.2026; Vigine's compact JSON (jsonaccess.h: JsonWriteOptions{-1, true, true})"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_003"
+text = "A value tree read by parseValue shall answer kind, asString, asInteger, asFloating, asBoolean, size, elementAt, at and find (null for a missing key); clone shall give an equal tree that set changes without changing the original."
+source = "the lead, 13.12.2026; Vigine's JSON access (jsonaccess.h: Value over IDataValue: find, at, elementAt, keyAt, size, as*, clone, equals, set, append)"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_004"
+text = "IJsonCodec::parse shall read one JSON object into a DataValue table that keeps a null value as kind Null, and shall throw JsonParseError, with its line and column, for a broken text."
+source = "the lead, 13.12.2026; Vigine's module API (src/api/moduleapi/enginepublication.cpp: fits, the parameters of a call)"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_005"
+text = "ITomlCodec::parse of createTomlCodec shall read a module's API description -- module, then [[service]] tables with [[service.method]] tables -- into a DataValue whose keys are its top words, whose service is an array of tables, and shall throw TomlParseError for a broken text."
+source = "the lead, 13.12.2026; Vigine's module API (enginepublication.cpp: readDescription)"

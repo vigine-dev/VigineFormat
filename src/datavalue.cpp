@@ -1,10 +1,17 @@
 #include "vigine/format/datavalue.h"
 
+#include "vigine/format/idatavalue.h"
 #include "vigine/format/idatavaluefactory.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace vigine::format
 {

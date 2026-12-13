@@ -1,11 +1,17 @@
 #include "pointimporterclasses.h"
 
+#include "vigine/format/pointcloud.h"
+
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <optional>
+#include <string_view>
 #include <system_error>
+#include <vector>
 
 namespace vigine::format
 {
@@ -105,9 +111,9 @@ void addPolygonEdges(PointCloud &cloud, const std::vector<std::uint32_t> &polygo
 
 std::uint32_t readU32LE(const unsigned char *bytes)
 {
-    return static_cast<std::uint32_t>(bytes[0]) | (static_cast<std::uint32_t>(bytes[1]) << 8) |
-           (static_cast<std::uint32_t>(bytes[2]) << 16) |
-           (static_cast<std::uint32_t>(bytes[3]) << 24);
+    return static_cast<std::uint32_t>(bytes[0]) | (static_cast<std::uint32_t>(bytes[1]) << 8U) |
+           (static_cast<std::uint32_t>(bytes[2]) << 16U) |
+           (static_cast<std::uint32_t>(bytes[3]) << 24U);
 }
 
 float readF32LE(const unsigned char *bytes)
@@ -201,7 +207,7 @@ std::optional<PointCloud> importBinaryStl(std::string_view data)
     {
         const unsigned char *record = bytes + 84 + static_cast<std::size_t>(index) * 50;
         std::vector<std::uint32_t> triangle;
-        for (int corner = 0; corner < 3; ++corner)
+        for (std::size_t corner = 0; corner < 3; ++corner)
         {
             const unsigned char *vertex = record + 12 + corner * 12; // skip the normal
             triangle.push_back(static_cast<std::uint32_t>(cloud.points().size()));
@@ -395,12 +401,10 @@ std::optional<PointCloud> VoxImporter::import(std::string_view data) const
                                              static_cast<float>(voxel[1])});
             }
             offset += contentSize;
-        } else if (chunkId == "MAIN")
-        {
-            offset += contentSize; // descend straight into the children
         } else
         {
-            offset += contentSize; // skip unrelated chunk content
+            // MAIN: descend straight into the children; any other chunk: skip its content
+            offset += contentSize;
         }
         if (cloud.points().size() >= kMaxPoints)
             break;

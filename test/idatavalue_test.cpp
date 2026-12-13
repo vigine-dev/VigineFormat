@@ -1,13 +1,14 @@
 #include "vigine/format/idatavalue.h"
 #include "vigine/format/idatavaluefactory.h"
 #include "vigine/format/jsoncodec.h"
+#include <vigine/unittest/unittest.h>
 
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
-#include <vigine/unittest/unittest.h>
 
 namespace
 {

@@ -1,9 +1,10 @@
 #include "vigine/format/diagramimporters.h"
+#include "vigine/format/diagrammodel.h"
 #include "vigine/format/identify.h"
+#include <vigine/unittest/unittest.h>
 
 #include <algorithm>
 #include <string>
-#include <vigine/unittest/unittest.h>
 
 namespace
 {

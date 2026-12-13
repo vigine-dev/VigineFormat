@@ -1,9 +1,10 @@
 #include "vigine/format/datavalue.h"
+#include "vigine/format/idatavalue.h"
+#include <vigine/unittest/unittest.h>
 
 #include <cstdint>
 #include <stdexcept>
 #include <string>
-#include <vigine/unittest/unittest.h>
 
 namespace
 {

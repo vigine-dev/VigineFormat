@@ -1,6 +1,9 @@
 #include "vigine/format/diagrammodel.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <string>
+#include <string_view>
 #include <utility>
 
 namespace vigine::format

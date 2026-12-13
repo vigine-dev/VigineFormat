@@ -1,9 +1,17 @@
 #include "vigine/format/jsoncodec.h"
 
+#include "vigine/format/datavalue.h"
+#include "vigine/format/idatavalue.h"
+
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <nlohmann/json.hpp>
-#include <utility>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace vigine::format
@@ -67,6 +75,7 @@ Json toJson(const IDataValue &source, bool sortKeys)
     case DataKind::Table:
     {
         std::vector<std::string> keys;
+        keys.reserve(source.size());
         for (std::size_t index = 0; index < source.size(); ++index)
         {
             keys.emplace_back(source.keyAt(index));
