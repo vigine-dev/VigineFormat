@@ -1,4 +1,6 @@
+#include "vigine/format/diagrammodel.h"
 #include "vigine/format/documentimporters.h"
+#include <vigine/unittest/unittest.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -7,7 +9,6 @@
 #include <ios>
 #include <string>
 #include <vector>
-#include <vigine/unittest/unittest.h>
 
 namespace
 {
@@ -21,8 +22,8 @@ std::string buildTinyPdf(const std::string &text)
     std::vector<std::string> objects = {
         "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
         "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-        "/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+        std::string{"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "} +
+            "/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
         "4 0 obj\n<< /Length " + std::to_string(content.size()) + " >>\nstream\n" + content +
             "endstream\nendobj\n",
         "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
@@ -41,7 +42,7 @@ std::string buildTinyPdf(const std::string &text)
     for (const std::size_t offset : offsets)
     {
         char line[32];
-        std::snprintf(line, sizeof(line), "%010zu 00000 n \n", offset);
+        (void)std::snprintf(line, sizeof(line), "%010zu 00000 n \n", offset);
         pdf += line;
     }
     pdf += "trailer\n<< /Size " + std::to_string(objects.size() + 1) +
@@ -66,7 +67,7 @@ VIGINE_TEST(PdfImporter, TinyDocumentBecomesPagesAndTextRuns)
     };
     VIGINE_EXPECT_TRUE(hasLabel("Page 1"));
     VIGINE_EXPECT_TRUE(hasLabel("Hello CodeMap"));
-    std::remove(path.c_str());
+    (void)std::remove(path.c_str());
 }
 
 VIGINE_TEST(PdfImporter, MissingOrBrokenFileYieldsNoModel)
@@ -79,6 +80,6 @@ VIGINE_TEST(PdfImporter, MissingOrBrokenFileYieldsNoModel)
         out << "%PDF-1.4\nthis is not really a pdf";
     }
     VIGINE_EXPECT_FALSE(pdf->importFile(path).has_value());
-    std::remove(path.c_str());
+    (void)std::remove(path.c_str());
 }
 } // namespace

@@ -18,3 +18,8 @@ HeaderFilterRegex: 'include/vigine/|/src/'
 # Third-party trees are excluded by name.
 ExcludeHeaderFilterRegex: '/(llvm-project|glm|freetype|googletest|vulkan-hpp|VulkanMemoryAllocator|mdns_minimal|utf8proc|whisper\.cpp|piper|piper-phonemize-macos-arm64|libxml2|FTXUI|nlohmann|tomlplusplus|blake3|openssl|pdfio|stb|rapidyaml)/'
 FormatStyle: file
+CheckOptions:
+  # toml++'s formatter (external/tomlplusplus, impl/formatter.hpp) binds its stream_ and indent_ when it is written
+  # out, not when it is made; the analyzer follows src/tomlcodec.cpp into that third-party constructor. Only records
+  # with a field named stream_ are left out of this one check.
+  clang-analyzer-optin.cplusplus.UninitializedObject:IgnoreRecordsWithField: '^stream_$'

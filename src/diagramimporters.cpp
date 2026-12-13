@@ -1,11 +1,15 @@
 #include "diagramimporterclasses.h"
 
+#include "vigine/format/diagrammodel.h"
+
 #include <array>
 #include <cctype>
 #include <cstddef>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace vigine::format
@@ -140,8 +144,8 @@ Endpoint parseEndpoint(std::string_view side)
     return endpoint;
 }
 
-const std::array<std::string_view, 8> kMermaidArrows = {"-.->", "==>", "-->", "--x",
-                                                        "--o",  "---", "===", "-.-"};
+constexpr std::array<std::string_view, 8> kMermaidArrows = {"-.->", "==>", "-->", "--x",
+                                                            "--o",  "---", "===", "-.-"};
 
 // Finds the first Mermaid arrow in `line`; returns its offset, length, and
 // whether it is directed. offset == npos when none.
@@ -505,7 +509,7 @@ bool addPlantUmlTypeDeclaration(DiagramModel &model, std::string_view line, int 
             {
                 ++blockDepth;
             }
-            const std::size_t brace = rest.find_first_of("{");
+            const std::size_t brace = rest.find_first_of('{');
             if (brace != std::string_view::npos)
             {
                 rest = trim(rest.substr(0, brace));
@@ -591,7 +595,7 @@ std::optional<DiagramModel> PlantUmlImporter::import(std::string_view text) cons
             }
             continue;
         }
-        if (line.empty() || line.rfind("@", 0) == 0 || line.rfind("'", 0) == 0 ||
+        if (line.empty() || line.rfind('@', 0) == 0 || line.rfind('\'', 0) == 0 ||
             line.rfind("skinparam", 0) == 0 || line.rfind("title", 0) == 0 ||
             line.rfind("note", 0) == 0 || line.rfind("hide", 0) == 0 ||
             line.rfind("package", 0) == 0)
@@ -865,7 +869,7 @@ std::optional<DiagramModel> FlameGraphImporter::import(std::string_view text) co
             }
             const std::string framePath =
                 path.empty() ? std::string(frame) : path + ";" + std::string(frame);
-            model.addNode(framePath, std::string(frame)); // label = leaf frame name
+            model.addNode(framePath, frame); // label = the innermost frame name
             if (!parentPath.empty())
             {
                 model.addEdge(parentPath, framePath);

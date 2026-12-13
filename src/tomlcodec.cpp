@@ -1,9 +1,15 @@
 #include "vigine/format/tomlcodec.h"
 
-#include <algorithm>
+#include "vigine/format/datavalue.h"
+#include "vigine/format/idatavalue.h"
+
+#include <cstdint>
+#include <memory>
 #include <sstream>
-#include <toml++/toml.hpp>
-#include <utility>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <toml++/toml.hpp> // IWYU pragma: keep
 
 namespace vigine::format
 {

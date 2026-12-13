@@ -1,10 +1,13 @@
-#include "vigine/format/diagramimporters.h"
-#include "vigine/format/documentimporters.h"
-#include "vigine/format/pointcloud.h"
-
 #include "diagramimporterclasses.h"
 #include "pdfimporterclass.h"
 #include "pointimporterclasses.h"
+
+#include "vigine/format/diagramimporters.h"
+#include "vigine/format/diagrammodel.h"
+#include "vigine/format/documentimporters.h"
+#include "vigine/format/pointcloud.h"
+
+#include <memory>
 
 namespace vigine::format
 {

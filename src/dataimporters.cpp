@@ -1,13 +1,17 @@
 #include "diagramimporterclasses.h"
 
+#include "vigine/format/diagrammodel.h"
+
 #include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstddef>
 #include <exception>
 #include <functional>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 // The amalgamated single-header YAML backend defines its implementation in
 // exactly this translation unit; everything stays an implementation detail.
@@ -17,7 +21,7 @@
 // toml++ with exceptions, the setting VigineConfig uses: one program holds both, and toml++'s inner classes
 // differ between the two settings under one name.
 #include <nlohmann/json.hpp>
-#include <toml++/toml.hpp>
+#include <toml++/toml.hpp> // IWYU pragma: keep
 
 namespace vigine::format
 {
@@ -208,7 +212,7 @@ std::optional<DiagramModel> OpenApiImporter::import(std::string_view text) const
                 else if (operation.contains("operationId") && operation["operationId"].is_string())
                     label += " " + operation["operationId"].get<std::string>();
             }
-            const std::string operationId = path + "#" + method;
+            const std::string operationId = std::string{path}.append("#").append(method);
             model.addNode(operationId, truncateLabel(label));
             model.addEdge(path, operationId);
         }

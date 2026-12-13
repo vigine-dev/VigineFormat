@@ -1,20 +1,39 @@
 #include "vigine/format/identify.h"
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstddef>
-#include <string>
+#include <string_view>
 
 namespace vigine::format
 {
 namespace
 {
-std::string asciiLower(std::string_view text)
+// Compares without allocating: the identifiers are noexcept, and a lowered copy of the content
+// could throw.
+bool sameLetter(char letter, char lowered)
 {
-    std::string out(text);
-    for (char &ch : out)
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    return out;
+    return std::tolower(static_cast<unsigned char>(letter)) == static_cast<unsigned char>(lowered);
+}
+
+bool containsIgnoringCase(std::string_view haystack, std::string_view loweredNeedle)
+{
+    return std::search(haystack.begin(), haystack.end(), loweredNeedle.begin(), loweredNeedle.end(),
+                       sameLetter) != haystack.end();
+}
+
+// The text from `at` on, without the out_of_range a substr may throw: the identifiers are noexcept.
+std::string_view from(std::string_view text, std::size_t at) noexcept
+{
+    return at <= text.size() ? std::string_view{text.data() + at, text.size() - at}
+                             : std::string_view{};
+}
+
+bool equalsIgnoringCase(std::string_view text, std::string_view lowered)
+{
+    return text.size() == lowered.size() &&
+           std::equal(text.begin(), text.end(), lowered.begin(), sameLetter);
 }
 
 bool contains(std::string_view haystack, std::string_view needle)
@@ -90,8 +109,7 @@ KnownFormat identifyBinaryMagic(std::string_view content) noexcept
 
 KnownFormat identifyDeclarativeText(std::string_view content, std::size_t firstGlyph) noexcept
 {
-    const std::string lower = asciiLower(content);
-    if (contains(lower, "create table"))
+    if (containsIgnoringCase(content, "create table"))
         return KnownFormat::Sql;
     if (contains(content, "syntax =") || (contains(content, "message ") && contains(content, "{")))
         return KnownFormat::Protobuf;
@@ -102,19 +120,20 @@ KnownFormat identifyDeclarativeText(std::string_view content, std::size_t firstG
     // both languages open with the word "graph" -- Mermaid follows it with a
     // direction token, DOT with a brace or a name.
     const auto mermaidHeader = [&]() {
-        if (content.compare(firstGlyph, 9, "flowchart") == 0)
+        if (from(content, firstGlyph).starts_with("flowchart"))
             return true;
-        if (content.compare(firstGlyph, 6, "graph ") != 0)
+        if (!from(content, firstGlyph).starts_with("graph "))
             return false;
-        const std::string_view direction = content.substr(firstGlyph + 6, 2);
-        return direction == "TD" || direction == "TB" || direction == "LR" || direction == "RL" ||
-               direction == "BT";
+        const std::string_view direction = from(content, firstGlyph + 6);
+        return direction.starts_with("TD") || direction.starts_with("TB") ||
+               direction.starts_with("LR") || direction.starts_with("RL") ||
+               direction.starts_with("BT");
     };
     if (mermaidHeader() || contains(content, "-->") || contains(content, "-.->") ||
         contains(content, "==>"))
         return KnownFormat::Mermaid;
     if (contains(content, "digraph") || contains(content, "->") ||
-        content.compare(firstGlyph, 6, "graph ") == 0)
+        from(content, firstGlyph).starts_with("graph "))
         return KnownFormat::Dot;
 
     return KnownFormat::Unknown;
@@ -149,7 +168,7 @@ KnownFormat identifyContent(std::string_view content) noexcept
         return KnownFormat::GraphMl;
     if (lead == '<')
         return KnownFormat::Xml;
-    if (content.compare(firstGlyph, 3, "---") == 0)
+    if (from(content, firstGlyph).starts_with("---"))
         return KnownFormat::Yaml;
 
     return identifyDeclarativeText(content, firstGlyph);
@@ -160,7 +179,7 @@ KnownFormat identifyExtension(std::string_view fileName) noexcept
     const std::size_t dot = fileName.find_last_of('.');
     if (dot == std::string_view::npos || dot + 1 >= fileName.size())
         return KnownFormat::Unknown;
-    const std::string ext = asciiLower(fileName.substr(dot + 1));
+    const std::string_view ext = from(fileName, dot + 1);
 
     struct Mapping
     {
@@ -200,7 +219,7 @@ KnownFormat identifyExtension(std::string_view fileName) noexcept
          }
     };
     for (const auto &mapping : kMappings)
-        if (ext == mapping.extension)
+        if (equalsIgnoringCase(ext, mapping.extension))
             return mapping.format;
     return KnownFormat::Unknown;
 }

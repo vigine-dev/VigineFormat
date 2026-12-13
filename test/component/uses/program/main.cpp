@@ -1,0 +1,176 @@
+// The format library as the engine uses it (its kernel JSON: the codec and the value factory it
+// publishes, the JSON access over them; the module API's description in TOML and its parameters in
+// JSON): one command per use, each printing one JSON line the component scenarios of
+// test/component/uses read.
+#include "vigine/format/datavalue.h"
+#include "vigine/format/idatavalue.h"
+#include "vigine/format/idatavaluefactory.h"
+#include "vigine/format/jsoncodec.h"
+#include "vigine/format/tomlcodec.h"
+
+#include <cstdio>
+#include <exception>
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace
+{
+using namespace vigine::format;
+
+const char *said(bool value) { return value ? "true" : "false"; }
+
+std::unique_ptr<IDataValue> sample(const IDataValueFactory &values)
+{
+    std::unique_ptr<IDataValue> root = values.table();
+    root->set("name", values.string("map"));
+    root->set("count", values.integer(3));
+    root->set("ratio", values.floating(0.5));
+    root->set("on", values.boolean(true));
+    root->set("none", values.null());
+    std::unique_ptr<IDataValue> list = values.array();
+    list->append(values.integer(1));
+    list->append(values.string("two"));
+    root->set("list", std::move(list));
+    return root;
+}
+
+int writes()
+{
+    const std::unique_ptr<IJsonCodec> codec         = createJsonCodec();
+    const std::unique_ptr<IDataValueFactory> values = createDataValueFactory();
+    const std::unique_ptr<IDataValue> root          = sample(*values);
+    const std::string indented = codec->serialize(*root, JsonWriteOptions{2, true, false});
+    const std::string compact  = codec->serialize(*root, JsonWriteOptions{-1, true, true});
+    const bool sorted          = indented.find("\"count\"") < indented.find("\"list\"") &&
+                                 indented.find("\"list\"") < indented.find("\"name\"") &&
+                                 indented.find("\"name\"") < indented.find("\"none\"");
+    const bool back =
+        codec->parseValue(indented)->equals(*root) && codec->parseValue(compact)->equals(*root);
+    std::printf("{\"round_trip\":%s,\"sorted\":%s,\"indented\":%s,\"compact_one_line\":%s}\n",
+                said(back), said(sorted), said(indented.find("\n  \"") != std::string::npos),
+                said(compact.find('\n') == std::string::npos));
+    return 0;
+}
+
+int replaces()
+{
+    const std::unique_ptr<IJsonCodec> codec         = createJsonCodec();
+    const std::unique_ptr<IDataValueFactory> values = createDataValueFactory();
+    std::unique_ptr<IDataValue> root                = values->table();
+    root->set("text", values->string(std::string_view{"a\xff"
+                                                      "b"}));
+    const std::string written = codec->serialize(*root, JsonWriteOptions{-1, true, true});
+    std::printf("{\"replaced\":%s}\n", said(written.find("a\xEF\xBF\xBD"
+                                                         "b") != std::string::npos));
+    return 0;
+}
+
+int reads()
+{
+    const std::unique_ptr<IJsonCodec> codec = createJsonCodec();
+    std::unique_ptr<IDataValue> root =
+        codec->parseValue(R"({"task":"7","steps":[1,2,3],"done":false,"rate":1.5})");
+    const IDataValue &read = *root;
+    const bool kinds =
+        read.kind() == DataKind::Table && read.at("task").kind() == DataKind::String &&
+        read.at("steps").kind() == DataKind::Array && read.at("done").kind() == DataKind::Boolean;
+    const bool values  = read.at("task").asString() == "7" && read.at("steps").size() == 3 &&
+                         read.at("steps").elementAt(2).asInteger() == 3 &&
+                         !read.at("done").asBoolean() && read.at("rate").asFloating() == 1.5;
+    const bool missing = read.find("absent") == nullptr;
+    std::unique_ptr<IDataValue> copy = root->clone();
+    const bool cloned                = copy->equals(*root);
+    copy->set("task", createDataValueFactory()->string("8"));
+    const bool setReplaces = copy->at("task").asString() == "8" &&
+                             root->at("task").asString() == "7" && !copy->equals(*root);
+    std::printf("{\"kinds\":%s,\"values\":%s,\"missing_is_none\":%s,\"keys\":%zu,\"cloned\":%s,"
+                "\"set_replaces\":%s}\n",
+                said(kinds), said(values), said(missing), read.size(), said(cloned),
+                said(setReplaces));
+    return 0;
+}
+
+int parameters()
+{
+    const std::unique_ptr<IJsonCodec> codec = createJsonCodec();
+    const DataValue given                   = codec->parse(R"({"task":"7","standing":null})");
+    bool refused = false, placed = false;
+    try
+    {
+        (void)codec->parse("{\"task\": }");
+    } catch (const JsonParseError &error)
+    {
+        refused = true;
+        placed  = error.line() == 1 && error.column() > 0;
+    }
+    std::printf(
+        "{\"table\":%s,\"null_kept\":%s,\"keys\":%zu,\"broken_refused\":%s,\"broken_placed\":%s}\n",
+        said(given.kind() == DataKind::Table), said(given.at("standing").kind() == DataKind::Null),
+        given.keys().size(), said(refused), said(placed));
+    return 0;
+}
+
+int describes()
+{
+    const std::unique_ptr<ITomlCodec> codec = createTomlCodec();
+    const DataValue document = codec->parse("module = \"store\"\n\n[[service]]\nname = "
+                                            "\"files\"\n\n[[service.method]]\nname = \"read\"\n");
+    const DataValue *named   = document.find("module");
+    const DataValue *list    = document.find("service");
+    const bool module =
+        named != nullptr && named->kind() == DataKind::String && named->asString() == "store";
+    const bool services =
+        list != nullptr && list->kind() == DataKind::Array && list->size() == 1 &&
+        list->elementAt(0).at("name").asString() == "files" &&
+        list->elementAt(0).at("method").elementAt(0).at("name").asString() == "read";
+    bool refused = false;
+    try
+    {
+        (void)codec->parse("module = \n");
+    } catch (const TomlParseError &)
+    {
+        refused = true;
+    }
+    std::printf("{\"keys\":%zu,\"module\":%s,\"services\":%s,\"broken_refused\":%s}\n",
+                document.keys().size(), said(module), said(services), said(refused));
+    return 0;
+}
+
+int run(int argc, char **argv)
+{
+    const std::map<std::string, std::function<int()>> commands{
+        {"write",      writes    },
+        {"replace",    replaces  },
+        {"read",       reads     },
+        {"parameters", parameters},
+        {"describe",   describes }
+    };
+    const auto found = argc == 2 ? commands.find(argv[1]) : commands.end();
+    if (found == commands.end())
+    {
+        std::printf("{\"refused\":\"one command of: write replace read parameters describe\"}\n");
+        return 2;
+    }
+    return found->second();
+}
+} // namespace
+
+int main(int argc, char **argv)
+{
+    try
+    {
+        return run(argc, argv);
+    } catch (const std::exception &error)
+    {
+        std::printf("{\"refused\":\"the command threw: %s\"}\n", error.what());
+        return 3;
+    } catch (...)
+    {
+        std::printf("{\"refused\":\"the command threw\"}\n");
+        return 3;
+    }
+}

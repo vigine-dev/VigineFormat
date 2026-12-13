@@ -1,4 +1,7 @@
+#include "vigine/format/datavalue.h"
+#include "vigine/format/idatavalue.h"
 #include "vigine/format/jsoncodec.h"
+#include <vigine/unittest/unittest.h>
 
 #include <cstdint>
 #include <exception>
@@ -7,7 +10,6 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include <vigine/unittest/unittest.h>
 
 namespace
 {

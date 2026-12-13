@@ -1,9 +1,10 @@
 #include "vigine/format/identify.h"
 #include "vigine/format/pointcloud.h"
+#include <vigine/unittest/unittest.h>
 
+#include <cstdint>
 #include <cstring>
 #include <string>
-#include <vigine/unittest/unittest.h>
 
 namespace
 {

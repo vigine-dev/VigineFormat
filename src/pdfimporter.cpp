@@ -1,8 +1,13 @@
 #include "pdfimporterclass.h"
 
+#include "vigine/format/diagrammodel.h"
+#include "vigine/format/documentimporters.h"
+
 #include <cstring>
+#include <optional>
 #include <pdfio.h>
 #include <string>
+#include <sys/types.h> // IWYU pragma: keep
 #include <vector>
 
 namespace vigine::format
@@ -44,7 +49,7 @@ std::string readDecodedStream(pdfio_obj_t *page, std::size_t streamIndex)
     std::string content;
     char buffer[8192];
     ssize_t bytesRead                 = 0;
-    constexpr std::size_t kMaxContent = 1u << 20;
+    constexpr std::size_t kMaxContent = std::size_t{1} << 20U;
     while ((bytesRead = pdfioStreamRead(stream, buffer, sizeof(buffer))) > 0 &&
            content.size() < kMaxContent)
         content.append(buffer, static_cast<std::size_t>(bytesRead));
