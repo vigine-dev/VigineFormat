@@ -1,9 +1,7 @@
 #pragma once
 
-#include "vigine/format/diagramimporters.h"
 #include "vigine/format/diagrammodel.h"
 
-#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
