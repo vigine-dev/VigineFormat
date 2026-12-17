@@ -7,7 +7,7 @@ owns = ["pdfio", "tomlplusplus", "json", "rapidyaml", "zlib"]
 repo = "pdfio"
 path = "external/pdfio"
 branch = "vigine/main"
-commit = "48b185c650e2e732eed260d63909f4ec68ac9353"
+commit = "06892befceeab38ddbd059dd2fa8d37318f20fda"
 
 [[dependency]]
 repo = "tomlplusplus"
