@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(VigineFormat C CXX)
+include(${CMAKE_CURRENT_LIST_DIR}/cmake/VigineFormatVersionFile.cmake)
+vigineformat_read_version_file(${CMAKE_CURRENT_LIST_DIR}/VERSION)
+project(VigineFormat VERSION ${VERSION_FILE_RELEASED} LANGUAGES C CXX)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/VERSION)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)
@@ -181,7 +184,7 @@ configure_package_config_file(cmake/VigineFormatConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/VigineFormatConfig.cmake
     INSTALL_DESTINATION ${VIGINEFORMAT_PACKAGE_DIR})
 write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/VigineFormatConfigVersion.cmake
-    VERSION 0.1.0 COMPATIBILITY SameMajorVersion)
+    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
 install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/VigineFormatConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/VigineFormatConfigVersion.cmake
