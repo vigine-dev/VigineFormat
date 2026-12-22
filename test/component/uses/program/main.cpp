@@ -10,12 +10,21 @@
 
 #include <cstdio>
 #include <exception>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
+
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 namespace
 {
@@ -140,6 +149,28 @@ int describes()
     return 0;
 }
 
+// A module beside the program, opened as the engine's kernel opens one: its names stay its own.
+int moduleCatches(const std::filesystem::path &program)
+{
+#if defined(_WIN32)
+    const std::filesystem::path file = program.parent_path() / "vigineformat_usesmodule.dll";
+    HMODULE module                   = LoadLibraryW(file.c_str());
+    const auto asked =
+        module == nullptr
+            ? nullptr
+            : reinterpret_cast<int (*)()>(GetProcAddress(module, "notCaughtByType"));
+#else
+    const std::filesystem::path file = program.parent_path() / "vigineformat_usesmodule.so";
+    void *module                     = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
+    const auto asked =
+        module == nullptr ? nullptr : reinterpret_cast<int (*)()>(dlsym(module, "notCaughtByType"));
+#endif
+    const int missed = asked == nullptr ? -1 : asked();
+    std::printf("{\"opened\":%s,\"caught_by_type\":%s,\"missed\":%d}\n", said(asked != nullptr),
+                said(missed == 0), missed);
+    return 0;
+}
+
 int run(int argc, char **argv)
 {
     const std::map<std::string, std::function<int()>> commands{
@@ -147,12 +178,13 @@ int run(int argc, char **argv)
         {"replace",    replaces  },
         {"read",       reads     },
         {"parameters", parameters},
-        {"describe",   describes }
+        {"describe",   describes },
+        {"module",     [argv] { return moduleCatches(argv[0]); }}
     };
     const auto found = argc == 2 ? commands.find(argv[1]) : commands.end();
     if (found == commands.end())
     {
-        std::printf("{\"refused\":\"one command of: write replace read parameters describe\"}\n");
+        std::printf("{\"refused\":\"one command of: write replace read parameters describe module\"}\n");
         return 2;
     }
     return found->second();

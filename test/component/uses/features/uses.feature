@@ -44,3 +44,10 @@ Feature: VigineFormat as the engine uses it
     And it says "module" is true
     And it says "services" is true
     And it says "broken_refused" is true
+
+  @Req:REQ_FORMAT_uses_006 @TC:FORMAT_uses_0006
+  Scenario: A module catches the errors of a broken text by their types
+    Given the uses program of the build
+    When it runs "module"
+    Then it says "opened" is true
+    And it says "caught_by_type" is true

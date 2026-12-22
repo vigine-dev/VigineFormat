@@ -24,3 +24,8 @@ source = "the lead, 13.12.2026; Vigine's module API (src/api/moduleapi/enginepub
 id = "REQ_FORMAT_uses_005"
 text = "ITomlCodec::parse of createTomlCodec shall read a module's API description -- module, then [[service]] tables with [[service.method]] tables -- into a DataValue whose keys are its top words, whose service is an array of tables, and shall throw TomlParseError for a broken text."
 source = "the lead, 13.12.2026; Vigine's module API (enginepublication.cpp: readDescription)"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_006"
+text = "When a library that was opened with its names kept inside it, as the engine's kernel opens a module, gives a broken text to the JSON or to the TOML codec, it shall catch JsonParseError and TomlParseError by their types, on every system."
+source = "22.12.2026, seen on Linux: every module of the network took these errors for others, each file having a typeinfo of its own"
