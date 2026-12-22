@@ -200,6 +200,53 @@ int readsPdf()
     return 0;
 }
 
+#if defined(_MSC_VER) && !defined(__clang__)
+#define VIGINEFORMAT_USES_OWN_FRAME __declspec(noinline)
+#else
+#define VIGINEFORMAT_USES_OWN_FRAME __attribute__((noinline))
+#endif
+
+// The error of a broken text that was made in this frame, and is read when the frame is gone.
+template <typename Codec>
+VIGINEFORMAT_USES_OWN_FRAME std::exception_ptr errorOf(const Codec &codec, std::string_view broken)
+{
+    const std::string text{broken};
+    try
+    {
+        (void)codec.parse(text);
+    } catch (...)
+    {
+        return std::current_exception();
+    }
+    return nullptr;
+}
+
+template <typename Error>
+std::pair<bool, bool> placeAndReason(const std::exception_ptr &kept)
+{
+    try
+    {
+        if (kept)
+            std::rethrow_exception(kept);
+    } catch (const Error &error)
+    {
+        return {error.line() == 2 && error.column() > 0, !std::string{error.what()}.empty()};
+    }
+    return {false, false};
+}
+
+int keepsErrors()
+{
+    const std::exception_ptr json = errorOf(*createJsonCodec(), "{\n\"task\": }");
+    const std::exception_ptr toml = errorOf(*createTomlCodec(), "name = \"a\"\nmodule = \n");
+    const auto [jsonPlace, jsonReason] = placeAndReason<JsonParseError>(json);
+    const auto [tomlPlace, tomlReason] = placeAndReason<TomlParseError>(toml);
+    std::printf(
+        "{\"json_place\":%s,\"json_reason\":%s,\"toml_place\":%s,\"toml_reason\":%s}\n",
+        said(jsonPlace), said(jsonReason), said(tomlPlace), said(tomlReason));
+    return 0;
+}
+
 int run(int argc, char **argv)
 {
     const std::map<std::string, std::function<int()>> commands{
@@ -209,12 +256,13 @@ int run(int argc, char **argv)
         {"parameters", parameters},
         {"describe",   describes },
         {"pdf-tiny",   readsPdf  },
+        {"broken-kept", keepsErrors},
         {"module",     [argv] { return moduleCatches(argv[0]); }}
     };
     const auto found = argc == 2 ? commands.find(argv[1]) : commands.end();
     if (found == commands.end())
     {
-        std::printf("{\"refused\":\"one command of: write replace read parameters describe pdf-tiny module\"}\n");
+        std::printf("{\"refused\":\"one command of: write replace read parameters describe pdf-tiny broken-kept module\"}\n");
         return 2;
     }
     return found->second();

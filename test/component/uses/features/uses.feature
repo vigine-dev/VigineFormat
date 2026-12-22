@@ -59,3 +59,12 @@ Feature: VigineFormat as the engine uses it
     Then it says "pages_as_expected" is true
     And it says "runs_as_expected" is true
     And it says "broken_refused" is true
+
+  @Req:REQ_FORMAT_uses_009 @TC:FORMAT_uses_0008
+  Scenario: The error of a broken document stays readable after its caller's frame is gone
+    Given the uses program of the build
+    When it runs "broken-kept"
+    Then it says "json_place" is true
+    And it says "json_reason" is true
+    And it says "toml_place" is true
+    And it says "toml_reason" is true
