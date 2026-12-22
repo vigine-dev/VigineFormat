@@ -190,6 +190,8 @@ TomlParseError::TomlParseError(const std::string &message, std::uint32_t line, s
 {
 }
 
+TomlParseError::~TomlParseError() = default;
+
 std::uint32_t TomlParseError::line() const noexcept
 {
     return _line;

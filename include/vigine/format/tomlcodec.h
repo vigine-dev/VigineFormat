@@ -16,6 +16,9 @@ class VIGINEFORMAT_API TomlParseError : public std::runtime_error
 {
   public:
     TomlParseError(const std::string &message, std::uint32_t line, std::uint32_t column);
+    // Defined in the library, so that the type is one for all who catch it: a class whose every virtual
+    // function is inline has a typeinfo in each library that names it.
+    ~TomlParseError() override;
 
     [[nodiscard]] std::uint32_t line() const noexcept;
     [[nodiscard]] std::uint32_t column() const noexcept;

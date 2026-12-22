@@ -172,6 +172,8 @@ JsonParseError::JsonParseError(const std::string &message, std::uint32_t line, s
 {
 }
 
+JsonParseError::~JsonParseError() = default;
+
 std::uint32_t JsonParseError::line() const noexcept
 {
     return _line;
