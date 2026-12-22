@@ -51,3 +51,11 @@ Feature: VigineFormat as the engine uses it
     When it runs "module"
     Then it says "opened" is true
     And it says "caught_by_type" is true
+
+  @Req:REQ_FORMAT_uses_007 @Req:REQ_FORMAT_uses_008 @TC:FORMAT_uses_0007
+  Scenario: A tiny PDF document is read into pages and text runs with every callback called by its own type
+    Given the uses program of the build
+    When it runs "pdf-tiny"
+    Then it says "pages_as_expected" is true
+    And it says "runs_as_expected" is true
+    And it says "broken_refused" is true

@@ -2,16 +2,22 @@
 // publishes, the JSON access over them; the module API's description in TOML and its parameters in
 // JSON): one command per use, each printing one JSON line the component scenarios of
 // test/component/uses read.
+#include "../../../tinypdf.h"
 #include "vigine/format/datavalue.h"
+#include "vigine/format/diagrammodel.h"
+#include "vigine/format/documentimporters.h"
 #include "vigine/format/idatavalue.h"
 #include "vigine/format/idatavaluefactory.h"
 #include "vigine/format/jsoncodec.h"
 #include "vigine/format/tomlcodec.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
+#include <fstream>
 #include <functional>
+#include <ios>
 #include <map>
 #include <memory>
 #include <string>
@@ -171,6 +177,29 @@ int moduleCatches(const std::filesystem::path &program)
     return 0;
 }
 
+// A PDF document of one page, read back; and a file that only begins as one.
+int readsPdf()
+{
+    const std::filesystem::path file =
+        std::filesystem::temp_directory_path() / "vigineformat_uses_tiny.pdf";
+    std::ofstream{file, std::ios::binary} << formattest::buildTinyPdf("Hello CodeMap");
+    const auto pdf      = createPdfImporter();
+    const auto model    = pdf->importFile(file.string());
+    const auto hasLabel = [&model](std::string_view label) {
+        return model.has_value() &&
+               std::any_of(model->nodes().begin(), model->nodes().end(),
+                           [label](const DiagramNode &node) { return node.label() == label; });
+    };
+    const bool pages = hasLabel("Page 1");
+    const bool runs  = hasLabel("Hello CodeMap");
+    std::ofstream{file, std::ios::binary} << "%PDF-1.4\nthis is not really a pdf";
+    const bool refused = !pdf->importFile(file.string()).has_value();
+    std::filesystem::remove(file);
+    std::printf("{\"pages_as_expected\":%s,\"runs_as_expected\":%s,\"broken_refused\":%s}\n",
+                said(pages), said(runs), said(refused));
+    return 0;
+}
+
 int run(int argc, char **argv)
 {
     const std::map<std::string, std::function<int()>> commands{
@@ -179,12 +208,13 @@ int run(int argc, char **argv)
         {"read",       reads     },
         {"parameters", parameters},
         {"describe",   describes },
+        {"pdf-tiny",   readsPdf  },
         {"module",     [argv] { return moduleCatches(argv[0]); }}
     };
     const auto found = argc == 2 ? commands.find(argv[1]) : commands.end();
     if (found == commands.end())
     {
-        std::printf("{\"refused\":\"one command of: write replace read parameters describe module\"}\n");
+        std::printf("{\"refused\":\"one command of: write replace read parameters describe pdf-tiny module\"}\n");
         return 2;
     }
     return found->second();

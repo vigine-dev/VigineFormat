@@ -29,3 +29,13 @@ source = "the lead, 13.12.2026; Vigine's module API (enginepublication.cpp: read
 id = "REQ_FORMAT_uses_006"
 text = "When a library that was opened with its names kept inside it, as the engine's kernel opens a module, gives a broken text to the JSON or to the TOML codec, it shall catch JsonParseError and TomlParseError by their types, on every system."
 source = "22.12.2026, seen on Linux: every module of the network took these errors for others, each file having a typeinfo of its own"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_007"
+text = "When VigineFormat reads a PDF document, every call it and its PDF library make through a pointer to a function shall be made through a pointer of that function's own type."
+source = "Ubuntu and Windows, 14.12.2026: under UndefinedBehaviorSanitizer the reading of a PDF stops at the PDF library's call of a callback under a cast"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_008"
+text = "The UndefinedBehaviorSanitizer run of VigineFormat, with the check of function types on, shall report nothing on macOS, Ubuntu and Windows."
+source = "the same runs; macOS did not show it"
