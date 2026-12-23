@@ -1,0 +1,9 @@
+[[requirement]]
+id = "REQ_FORMAT_document_001"
+text = "When a PDF document is read, the importer shall give its title at the root, a node for each page and under a page its first texts, as many as it is asked for."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; documentimporters.h, createPdfImporter; CodeMap draws a document by it"
+
+[[requirement]]
+id = "REQ_FORMAT_document_002"
+text = "If a PDF document has no title, then the importer shall put the name of its file at the root."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; documentimporters.h, createPdfImporter, as src/pdfimporter.cpp does it"

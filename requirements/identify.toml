@@ -1,0 +1,19 @@
+[[requirement]]
+id = "REQ_FORMAT_identify_001"
+text = "When the library is asked the format of a content, it shall name it by its first bytes and its structure, whatever the name of the file is."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; identify.h, identifyContent; CodeMap and VigineDB ask it before they choose a reader"
+
+[[requirement]]
+id = "REQ_FORMAT_identify_002"
+text = "When the library is asked the format by the name of a file, it shall name it by the letters after the last dot, large or small."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; identify.h, identifyExtension"
+
+[[requirement]]
+id = "REQ_FORMAT_identify_003"
+text = "When the library is asked the format of a file by its name and its content, it shall believe the content and turn to the name only where the content tells nothing."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; identify.h, identify"
+
+[[requirement]]
+id = "REQ_FORMAT_identify_004"
+text = "If neither the content nor the name of a file tells its format, then the library shall answer that the format is unknown."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; identify.h, KnownFormat::Unknown"

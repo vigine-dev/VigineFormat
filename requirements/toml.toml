@@ -1,0 +1,9 @@
+[[requirement]]
+id = "REQ_FORMAT_toml_001"
+text = "When a table of values is written as TOML, the text shall read back as the same values by any reader of TOML."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; tomlcodec.h, ITomlCodec::serialize"
+
+[[requirement]]
+id = "REQ_FORMAT_toml_002"
+text = "If what is to be written as TOML is not a table, then the writer shall refuse it with std::invalid_argument and write nothing."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; tomlcodec.h, ITomlCodec::serialize"

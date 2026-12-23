@@ -212,6 +212,10 @@ if(VIGINEFORMAT_BUILD_TESTS)
     add_executable(vigineformat_uses test/component/uses/program/main.cpp)
     target_link_libraries(vigineformat_uses PRIVATE VigineFormat::VigineFormat)
 
+    # A reader of one file by each importer of the library, for the component scenarios of test/component/formats.
+    add_executable(vigineformat_formats test/component/formats/program/main.cpp)
+    target_link_libraries(vigineformat_formats PRIVATE VigineFormat::VigineFormat)
+
     # A module as the engine's kernel opens one, for the scenario that asks whether it catches the library's errors by type.
     add_library(vigineformat_usesmodule MODULE test/component/uses/program/module.cpp)
     target_link_libraries(vigineformat_usesmodule PRIVATE VigineFormat::VigineFormat)

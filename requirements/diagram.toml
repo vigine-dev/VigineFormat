@@ -1,0 +1,84 @@
+[[requirement]]
+id = "REQ_FORMAT_diagram_001"
+text = "When a DOT text is read, the importer shall give a node for each name, with its label where one is set, and an edge for each `->` and each `--` of a chain, directed for `->` and without a direction for `--`."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createDotImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_002"
+text = "When a DOT text sets attributes for the whole graph, for all nodes or for all edges, the importer shall take no node from that statement."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createDotImporter: attribute statements are ignored"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_003"
+text = "When a Mermaid flowchart is read, the importer shall give a node for each name with the text of its shape, and an edge for each arrow, plain, dotted or thick, with the text between its bars."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createMermaidImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_004"
+text = "When a GraphML text is read, the importer shall give a node for each `<node>`, labelled by the text of its first `<data>`, and an edge for each `<edge>`."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createGraphMlImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_005"
+text = "When a list of edges is read, the importer shall give for each line, remarks and empty lines left out, an edge from its first word to each other word, and a node for a word that stands alone."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createEdgeListImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_006"
+text = "When a JSON text is read, the importer shall give a node for each object, list and value, a value written in the label beside its name or its number, and an edge from what holds to what is held."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createJsonTreeImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_007"
+text = "When a class diagram of PlantUML is read, the importer shall give a node for each type, none for a member of one, and an edge for each relation towards its head, with the words after its colon."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createPlantUmlImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_008"
+text = "When folded stack samples are read, the importer shall give a node for each call under the calls above it, shared by every stack that begins the same way, and an edge from the caller to the called."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createFlameGraphImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_009"
+text = "When a GraphQL schema is read, the importer shall give a node for each declaration and an edge from it to each other declared type that a field, an `implements` or a union of it names."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createGraphQlImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_010"
+text = "When a Protobuf text is read, the importer shall give a node for each message and enum and an edge from a message to each declared type one of its fields is of, repeated fields and the values of maps among them."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createProtobufImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_011"
+text = "When an SQL text is read, the importer shall give a node for each table it creates and an edge from a table to each other table it references."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createSqlErdImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_012"
+text = "When a YAML text is read, the importer shall give the tree that the importer of JSON gives for the same values."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createYamlTreeImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_013"
+text = "When a TOML text is read, the importer shall give a node for each table, list and value, a value written in the label beside its name or its number, and an edge from what holds to what is held."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createTomlTreeImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_014"
+text = "When an OpenAPI description is read, in JSON or in YAML, the importer shall give its title at the root, a node for each path and under it a node for each operation, named by its summary or else by its id."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h, createOpenApiImporter"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_015"
+text = "If a text holds nothing of the format it is asked to be read as, then the importer of that format shall answer that it is not read."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagrammodel.h, IDiagramImporter::import"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_016"
+text = "When a JSON, YAML or TOML text or folded stack samples hold more than can be drawn, the importer shall stop: a tree of values at 256 nodes and 12 levels under its root, a tree of calls at 512 nodes."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; diagramimporters.h: bounded in depth and node count"
+
+[[requirement]]
+id = "REQ_FORMAT_diagram_017"
+text = "When a value or a text of a document is longer than a node can show, the importer shall cut it to at most 40 letters that end with two dots, and never in the middle of a letter."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; src/diagramimporters.cpp, src/dataimporters.cpp and src/pdfimporter.cpp, truncateLabel"

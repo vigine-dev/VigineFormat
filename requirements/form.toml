@@ -1,0 +1,29 @@
+[[requirement]]
+id = "REQ_FORMAT_form_001"
+text = "When an OBJ text is read, the importer shall give a point for each vertex and the edges of the outline of each face, the numbers of a face counted from the first vertex or, where they are negative, back from the last one read."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; pointcloud.h, createObjImporter; CodeMap draws a 3D file by it"
+
+[[requirement]]
+id = "REQ_FORMAT_form_002"
+text = "When an STL file is read, a text or a binary one, the importer shall give the three corners of each triangle and its outline."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; pointcloud.h, createStlImporter; CodeMap draws a 3D file by it"
+
+[[requirement]]
+id = "REQ_FORMAT_form_003"
+text = "When a PLY text is read, the importer shall take the place of a point from the properties its head names x, y and z, in whatever order they stand, and give the outline of each face."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; pointcloud.h, createPlyImporter; CodeMap draws a 3D file by it"
+
+[[requirement]]
+id = "REQ_FORMAT_form_004"
+text = "When a list of points is read, the importer shall give a point for each line that begins with three numbers and leave out the rest of the line and the remarks."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; pointcloud.h, createXyzImporter; CodeMap draws a 3D file by it"
+
+[[requirement]]
+id = "REQ_FORMAT_form_005"
+text = "When a file of MagicaVoxel is read, the importer shall give a point for each voxel of all its models, the height of the voxel, its z, as the y of the point."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; pointcloud.h, createVoxImporter; CodeMap draws a 3D file by it"
+
+[[requirement]]
+id = "REQ_FORMAT_form_006"
+text = "If a file holds no point of the 3D format it is asked to be read as, then the importer of that format shall answer that it is not read."
+source = "the lead, 23.12.2026: a part of the library no component scenario held; pointcloud.h, IPointCloudImporter: not this format or broken"
