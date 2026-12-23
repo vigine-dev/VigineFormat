@@ -68,3 +68,10 @@ Feature: VigineFormat as the engine uses it
     And it says "json_reason" is true
     And it says "toml_place" is true
     And it says "toml_reason" is true
+
+  @Req:REQ_FORMAT_uses_010 @TC:FORMAT_uses_0009 @Defect:format-edge-of-two-faces-is-given-twice
+  Scenario: An edge two faces of a 3D file share is given once
+    Given the uses program of the build
+    When it runs "pyramid"
+    Then it says "obj_edges" is 6
+    And it says "ply_edges" is 6

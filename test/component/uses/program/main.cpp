@@ -2,16 +2,19 @@
 // publishes, the JSON access over them; the module API's description in TOML and its parameters in
 // JSON): one command per use, each printing one JSON line the component scenarios of
 // test/component/uses read.
-#include "../../../tinypdf.h"
 #include "vigine/format/datavalue.h"
 #include "vigine/format/diagrammodel.h"
 #include "vigine/format/documentimporters.h"
 #include "vigine/format/idatavalue.h"
 #include "vigine/format/idatavaluefactory.h"
 #include "vigine/format/jsoncodec.h"
+#include "vigine/format/pointcloud.h"
 #include "vigine/format/tomlcodec.h"
 
+#include "../../../tinypdf.h"
+
 #include <algorithm>
+#include <cstddef>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
@@ -20,6 +23,7 @@
 #include <ios>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -161,10 +165,9 @@ int moduleCatches(const std::filesystem::path &program)
 #if defined(_WIN32)
     const std::filesystem::path file = program.parent_path() / "vigineformat_usesmodule.dll";
     HMODULE module                   = LoadLibraryW(file.c_str());
-    const auto asked =
-        module == nullptr
-            ? nullptr
-            : reinterpret_cast<int (*)()>(GetProcAddress(module, "notCaughtByType"));
+    const auto asked = module == nullptr
+                           ? nullptr
+                           : reinterpret_cast<int (*)()>(GetProcAddress(module, "notCaughtByType"));
 #else
     const std::filesystem::path file = program.parent_path() / "vigineformat_usesmodule.so";
     void *module                     = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
@@ -237,32 +240,57 @@ std::pair<bool, bool> placeAndReason(const std::exception_ptr &kept)
 
 int keepsErrors()
 {
-    const std::exception_ptr json = errorOf(*createJsonCodec(), "{\n\"task\": }");
-    const std::exception_ptr toml = errorOf(*createTomlCodec(), "name = \"a\"\nmodule = \n");
+    const std::exception_ptr json      = errorOf(*createJsonCodec(), "{\n\"task\": }");
+    const std::exception_ptr toml      = errorOf(*createTomlCodec(), "name = \"a\"\nmodule = \n");
     const auto [jsonPlace, jsonReason] = placeAndReason<JsonParseError>(json);
     const auto [tomlPlace, tomlReason] = placeAndReason<TomlParseError>(toml);
-    std::printf(
-        "{\"json_place\":%s,\"json_reason\":%s,\"toml_place\":%s,\"toml_reason\":%s}\n",
-        said(jsonPlace), said(jsonReason), said(tomlPlace), said(tomlReason));
+    std::printf("{\"json_place\":%s,\"json_reason\":%s,\"toml_place\":%s,\"toml_reason\":%s}\n",
+                said(jsonPlace), said(jsonReason), said(tomlPlace), said(tomlReason));
+    return 0;
+}
+
+std::size_t edgesOf(const IPointCloudImporter &reader, std::string_view file)
+{
+    const std::optional<PointCloud> form = reader.import(file);
+    return form ? form->edges().size() : 0;
+}
+
+// A pyramid over a triangle: four points, four faces and six edges, each edge of two faces.
+int readsPyramid()
+{
+    constexpr std::string_view kPoints = "0 0 0\n1 0 0\n0 1 0\n0 0 1\n";
+    std::string obj;
+    for (std::size_t at = 0; at < kPoints.size(); at += 6)
+        obj += "v " + std::string{kPoints.substr(at, 6)};
+    obj += "f 1 2 3\nf 1 2 4\nf 2 3 4\nf 3 1 4\n";
+    const std::string ply =
+        "ply\nformat ascii 1.0\nelement vertex 4\nproperty float x\nproperty float y\n"
+        "property float z\nelement face 4\nproperty list uchar int vertex_indices\n"
+        "end_header\n" +
+        std::string{kPoints} + "3 0 1 2\n3 0 1 3\n3 1 2 3\n3 2 0 3\n";
+    std::printf("{\"obj_edges\":%zu,\"ply_edges\":%zu}\n", edgesOf(*createObjImporter(), obj),
+                edgesOf(*createPlyImporter(), ply));
     return 0;
 }
 
 int run(int argc, char **argv)
 {
     const std::map<std::string, std::function<int()>> commands{
-        {"write",      writes    },
-        {"replace",    replaces  },
-        {"read",       reads     },
-        {"parameters", parameters},
-        {"describe",   describes },
-        {"pdf-tiny",   readsPdf  },
-        {"broken-kept", keepsErrors},
-        {"module",     [argv] { return moduleCatches(argv[0]); }}
+        {"write",       writes                                   },
+        {"replace",     replaces                                 },
+        {"read",        reads                                    },
+        {"parameters",  parameters                               },
+        {"describe",    describes                                },
+        {"pdf-tiny",    readsPdf                                 },
+        {"broken-kept", keepsErrors                              },
+        {"pyramid",     readsPyramid                             },
+        {"module",      [argv] { return moduleCatches(argv[0]); }}
     };
     const auto found = argc == 2 ? commands.find(argv[1]) : commands.end();
     if (found == commands.end())
     {
-        std::printf("{\"refused\":\"one command of: write replace read parameters describe pdf-tiny broken-kept module\"}\n");
+        std::printf("{\"refused\":\"one command of: write replace read parameters describe "
+                    "pdf-tiny broken-kept pyramid module\"}\n");
         return 2;
     }
     return found->second();

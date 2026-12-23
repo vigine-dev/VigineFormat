@@ -44,3 +44,8 @@ source = "the same runs; macOS did not show it"
 id = "REQ_FORMAT_uses_009"
 text = "If a JSON or TOML document cannot be read, then VigineFormat shall return an error that owns every text it carries (the place and the reason), so that the error can be read after every frame of the caller that made the document has returned."
 source = "the Windows run of 18.12.2026: AddressSanitizer with detect_stack_use_after_return named a read of a caller's frame that had returned, on the path of a broken document"
+
+[[requirement]]
+id = "REQ_FORMAT_uses_010"
+text = "When VigineFormat reads a 3D file whose faces name their points by number (OBJ, PLY), it shall give an edge that two faces share once."
+source = "macOS, 23.12.2026: a pyramid of six edges was drawn by the map with twelve; a form then reaches the map's bound of drawn edges with half of itself"
