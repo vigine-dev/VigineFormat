@@ -14,6 +14,12 @@ set(VIGINEFORMAT_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 option(VIGINEFORMAT_BUILD_TESTS "Build VigineFormat tests" ON)
 
+# VigineUnitTest brings the tests and the checks a build may carry (VIGINE_SANITIZER, VIGINE_COVERAGE); it is
+# found from CMAKE_PREFIX_PATH (<root>/install/<variant>).
+if(VIGINEFORMAT_BUILD_TESTS OR VIGINE_SANITIZER OR VIGINE_COVERAGE)
+    find_package(VigineUnitTest 0.2 REQUIRED)
+endif()
+
 if(NOT DEFINED CMAKE_BUILD_TYPE OR CMAKE_BUILD_TYPE STREQUAL "")
     set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Build type" FORCE)
 endif()
@@ -192,10 +198,8 @@ install(FILES
     DESTINATION ${VIGINEFORMAT_PACKAGE_DIR})
 
 # --- tests ---------------------------------------------------------------
-# VigineUnitTest is found from CMAKE_PREFIX_PATH (<root>/install/<variant>).
 if(VIGINEFORMAT_BUILD_TESTS)
     enable_testing()
-    find_package(VigineUnitTest REQUIRED)
     vigine_unit_add_tests(vigineformat-test SOURCES
         test/data_test.cpp
         test/datavalue_test.cpp
@@ -231,4 +235,9 @@ if(VIGINEFORMAT_BUILD_TESTS)
     endif()
     target_link_libraries(vigineformat_uses PRIVATE ${CMAKE_DL_LIBS})
     add_dependencies(vigineformat_uses vigineformat_usesmodule)
+endif()
+
+# Once every target is declared, the tests included.
+if(VigineUnitTest_FOUND)
+    vigine_apply_quality(${PROJECT_SOURCE_DIR})
 endif()
