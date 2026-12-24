@@ -17,7 +17,7 @@ option(VIGINEFORMAT_BUILD_TESTS "Build VigineFormat tests" ON)
 # VigineUnitTest brings the tests and the checks a build may carry (VIGINE_SANITIZER, VIGINE_COVERAGE); it is
 # found from CMAKE_PREFIX_PATH (<root>/install/<variant>).
 if(VIGINEFORMAT_BUILD_TESTS OR VIGINE_SANITIZER OR VIGINE_COVERAGE)
-    find_package(VigineUnitTest 0.2 REQUIRED)
+    find_package(VigineUnitTest 0.1 REQUIRED)
 endif()
 
 if(NOT DEFINED CMAKE_BUILD_TYPE OR CMAKE_BUILD_TYPE STREQUAL "")
