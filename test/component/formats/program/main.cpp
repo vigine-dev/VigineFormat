@@ -1,9 +1,11 @@
 // Reads one file by the public interface of the library and writes what it got as lines of text,
 // for the scenarios of test/component/formats.
+#include "vigine/format/datavalue.h"
 #include "vigine/format/diagramimporters.h"
 #include "vigine/format/diagrammodel.h"
 #include "vigine/format/documentimporters.h"
 #include "vigine/format/identify.h"
+#include "vigine/format/jsoncodec.h"
 #include "vigine/format/pointcloud.h"
 #include "vigine/format/tomlcodec.h"
 
@@ -119,6 +121,61 @@ int rewriteToml(const std::string &key, const std::string &path)
     return 0;
 }
 
+// "json", "toml", or "bytes": the content of the file as it stands, held as one string.
+DataValue valueOf(const std::string &form, const std::string &path)
+{
+    if (form == "bytes")
+        return DataValue::string(contentOf(path));
+    return form == "json" ? createJsonCodec()->parse(contentOf(path))
+                          : createTomlCodec()->parse(contentOf(path));
+}
+
+std::string writtenAs(const std::string &form, const DataValue &value)
+{
+    if (form == "toml")
+        return createTomlCodec()->serialize(value);
+    return form == "json" ? createJsonCodec()->serialize(value)
+                          : createJsonCodec()->serializeReplacingInvalidUtf8(value);
+}
+
+// The form it is read in and the form it is written in, as "toml-json"; "readable" is JSON with
+// what is no text replaced.
+int convert(const std::string &forms, const std::string &path)
+{
+    const std::size_t dash = forms.find('-');
+    const DataValue read   = valueOf(forms.substr(0, dash), path);
+    try
+    {
+        std::cout << writtenAs(forms.substr(dash + 1), read) << '\n';
+    } catch (const std::exception &refused)
+    {
+        std::cout << "refused: " << refused.what() << '\n';
+    }
+    return 0;
+}
+
+// A value of JSON asked for what the caller takes it for.
+int take(const std::string &kind, const std::string &path)
+{
+    const DataValue value = createJsonCodec()->parse(contentOf(path));
+    const std::map<std::string, std::function<void()>> asked{
+        {"string",  [&value] { std::cout << value.asString() << '\n'; }                      },
+        {"integer", [&value] { std::cout << value.asInteger() << '\n'; }                     },
+        {"float",   [&value] { std::cout << value.asFloating() << '\n'; }                    },
+        {"boolean", [&value] { std::cout << (value.asBoolean() ? "true" : "false") << '\n'; }},
+        {"table",   [&value] { std::cout << value.keys().size() << " keys\n"; }              },
+        {"array",   [&value] { std::cout << value.elements().size() << " elements\n"; }      }
+    };
+    try
+    {
+        asked.at(kind)();
+    } catch (const std::logic_error &refused)
+    {
+        std::cout << "refused: " << refused.what() << '\n';
+    }
+    return 0;
+}
+
 int run(const std::vector<std::string> &words)
 {
     const std::map<std::string, std::function<int(const std::string &, const std::string &)>>
@@ -127,13 +184,15 @@ int run(const std::vector<std::string> &words)
             {"form",     form       },
             {"document", document   },
             {"identify", name       },
-            {"toml",     rewriteToml}
+            {"toml",     rewriteToml},
+            {"convert",  convert    },
+            {"take",     take       }
     };
     const auto order = words.size() == 4 ? orders.find(words[1]) : orders.end();
     if (order == orders.end())
     {
-        std::cerr
-            << "usage: vigineformat_formats diagram|form|document|identify|toml <how> <file>\n";
+        std::cerr << "usage: vigineformat_formats diagram|form|document|identify|toml|convert|take "
+                     "<how> <file>\n";
         return 2;
     }
     return order->second(words[2], words[3]);

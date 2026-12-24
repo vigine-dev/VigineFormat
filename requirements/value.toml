@@ -1,0 +1,4 @@
+[[requirement]]
+id = "REQ_FORMAT_value_001"
+text = "If a value is asked for what it does not hold, then it shall throw std::logic_error that names the kind it holds and the kind it was asked for, and shall give what it holds when asked for its own kind."
+source = "24.12.2026: an ability of the code no component scenario held; datavalue.h, DataValue"

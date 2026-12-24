@@ -1,0 +1,14 @@
+[[requirement]]
+id = "REQ_FORMAT_json_001"
+text = "If a value that is to be written as JSON holds a float that is not finite or a string that is not UTF-8, then the writer shall refuse it with an exception that says so and write nothing."
+source = "24.12.2026: an ability of the code no component scenario held; jsoncodec.h, IJsonCodec::serialize"
+
+[[requirement]]
+id = "REQ_FORMAT_json_002"
+text = "When a value is written with the replacing of what is no text, the JSON writer shall write U+FFFD in place of each sequence that is not UTF-8 and every other letter as it is."
+source = "24.12.2026: an ability of the code no component scenario held; jsoncodec.h, serializeReplacingInvalidUtf8"
+
+[[requirement]]
+id = "REQ_FORMAT_json_003"
+text = "A value of any kind shall be read from JSON as the whole of a text and be written as the same text, the keys of a table in the order they were told, a key told twice once, with its last value."
+source = "24.12.2026: an ability of the code no component scenario held; jsoncodec.h and datavalue.h"

@@ -1,6 +1,8 @@
-"""The files VigineFormat reads (REQ_FORMAT_diagram_*, form_*, document_*, identify_*, toml_*): the program
+"""The files VigineFormat reads (REQ_FORMAT_diagram_*, form_*, document_*, identify_*, toml_*,
+json_*, value_*): the program
 vigineformat_formats of the build (test/component/formats/program) reads a file the scenario writes and says what it
 got, line by line. The helpers of test/component/conftest.py come by the fixtures `driver` and `world`."""
+import json
 import os
 import pathlib
 import subprocess
@@ -111,6 +113,22 @@ def read_and_written(world, driver, key):
     ask(world, driver.repository, "toml", key)
 
 
+@when(parsers.re('the program reads (?P<source>JSON|TOML) and writes (?P<form>JSON|TOML)$'))
+def read_as_and_written_as(world, driver, source, form):
+    ask(world, driver.repository, "convert", f"{source.lower()}-{form.lower()}")
+
+
+@when(parsers.re("the program writes as JSON the string of these bytes(?P<replacing>, with what is no text replaced)?$"))
+def bytes_as_json(world, driver, replacing):
+    ask(world, driver.repository, "convert", "bytes-readable" if replacing else "bytes-json")
+
+
+@when(parsers.parse("the program takes the value of the file for a {kind}"))
+@when(parsers.parse("the program takes the value of the file for an {kind}"))
+def taken_for(world, driver, kind):
+    ask(world, driver.repository, "take", kind)
+
+
 @then("it gives")
 def it_gives(world, docstring):
     assert world["got"] == docstring, f"it gives\n{world['got']}\nand not\n{docstring}"
@@ -130,9 +148,28 @@ def another_reader_of_toml(world):
     assert found == stood, f"it wrote {found}, and in the file stood {stood}"
 
 
+@then("another reader of JSON finds in it")
+def another_reader_of_json(world, docstring):
+    found = json.loads(world["got"])
+    assert found == json.loads(docstring), f"it wrote {found}"
+
+
 @then("it refuses to write it")
 def it_refuses(world):
     assert world["got"].startswith("refused: "), f"it wrote {world['got']!r}"
+
+
+@then(parsers.re(r'it gives the text "(?P<text>.*)"$'))
+def it_gives_the_text(world, text):
+    assert world["got"] == text, f"it gives {world['got']!r}, not {text!r}"
+
+
+@then(parsers.re("it refuses, and says (?P<words>.+)$"))
+def it_refuses_and_says(world, words):
+    """The words are parted by `, and `; each stands in what the library says."""
+    said = world["got"]
+    missing = [one for one in words.split(", and ") if one not in said]
+    assert said.startswith("refused: ") and not missing, f"it says {said!r}, without {missing}"
 
 
 @then(parsers.re('it says "(?P<words>[^"]+)"$'))
