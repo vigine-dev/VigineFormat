@@ -36,6 +36,26 @@ VIGINE_TEST(PdfImporter, TinyDocumentBecomesPagesAndTextRuns)
     (void)std::remove(path.c_str());
 }
 
+// The path is text a caller of either system gives: on Windows its folder ends with a backslash,
+// elsewhere the same text is one file name.
+// @Req:REQ_FORMAT_document_002
+VIGINE_TEST(PdfImporter, AFileUnderABackslashIsCalledByItsNameAlone)
+{
+    const auto folder      = std::filesystem::temp_directory_path() / "vigineformat_named";
+    const std::string path = (folder / "papers\\plain.pdf").string();
+    std::filesystem::create_directories(std::filesystem::path(path).parent_path());
+    {
+        std::ofstream out(path, std::ios::binary);
+        out << buildTinyPdf("one");
+    }
+
+    const auto model = createPdfImporter()->importFile(path);
+    std::filesystem::remove_all(folder);
+    VIGINE_ASSERT_TRUE(model.has_value());
+    VIGINE_ASSERT_FALSE(model->nodes().empty());
+    VIGINE_EXPECT_EQ(model->nodes().front().label(), "plain.pdf");
+}
+
 VIGINE_TEST(PdfImporter, MissingOrBrokenFileYieldsNoModel)
 {
     const auto pdf = createPdfImporter();
