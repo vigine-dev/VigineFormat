@@ -47,6 +47,34 @@ VIGINE_TEST(DotImporter, EdgesAndLabels)
     VIGINE_EXPECT_TRUE(model->edges().front().directed());
 }
 
+VIGINE_TEST(DotImporter, AttributesOfAllNodesAndEdgesAreNoNodes)
+{
+    const auto model = createDotImporter()->import(
+        "digraph {\n graph [bgcolor=white];\n NODE [shape=box]\n edge[color=gray];\n a -> b;\n}");
+    VIGINE_ASSERT_TRUE(model.has_value());
+    VIGINE_ASSERT_EQ(model->nodes().size(), 2u);
+    VIGINE_EXPECT_EQ(model->nodes()[0].id(), "a");
+    VIGINE_EXPECT_EQ(model->nodes()[1].id(), "b");
+}
+
+VIGINE_TEST(DotImporter, AttributesOverSeveralLinesAreOneStatement)
+{
+    const auto model = createDotImporter()->import(
+        "digraph {\n node [\n shape=box\n ];\n a [\n label=\"first; second\"\n ];\n}");
+    VIGINE_ASSERT_TRUE(model.has_value());
+    VIGINE_ASSERT_EQ(model->nodes().size(), 1u);
+    VIGINE_EXPECT_EQ(model->nodes()[0].id(), "a");
+    VIGINE_EXPECT_EQ(model->nodes()[0].label(), "first; second");
+}
+
+VIGINE_TEST(DotImporter, ANodeOfAReservedNameIsWrittenInQuotes)
+{
+    const auto model = createDotImporter()->import(R"(digraph { "node" [label="N"]; })");
+    VIGINE_ASSERT_TRUE(model.has_value());
+    VIGINE_ASSERT_EQ(model->nodes().size(), 1u);
+    VIGINE_EXPECT_EQ(model->nodes()[0].id(), "node");
+}
+
 VIGINE_TEST(DotImporter, ChainAndUndirected)
 {
     const auto dot = createDotImporter();
@@ -299,3 +327,23 @@ VIGINE_TEST(DiagramImporters, EmptyInputYieldsNoModel)
 }
 
 } // namespace
+
+VIGINE_TEST(LongLabels, ACutFallsBetweenTwoLetters)
+{
+    // Of the 26 bytes a cut label keeps, "[0] " takes four and each letter two; the letter before
+    // them moves the cut into the middle of one.
+    const std::string letter = "\u0436";
+    for (const std::string before : {"", "a"})
+    {
+        std::string letters = before;
+        for (int count = 0; count < 20; ++count)
+            letters += letter;
+        const auto model = createJsonTreeImporter()->import("[\"" + letters + "\"]");
+        VIGINE_ASSERT_TRUE(model.has_value());
+        VIGINE_ASSERT_EQ(model->nodes().size(), 2u);
+        std::string kept = "[0] " + before;
+        while (kept.size() + letter.size() <= 26)
+            kept += letter;
+        VIGINE_EXPECT_EQ(model->nodes()[1].label(), kept + "..");
+    }
+}

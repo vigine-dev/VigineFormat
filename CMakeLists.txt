@@ -31,6 +31,7 @@ set(VIGINEFORMAT_SOURCES
     src/identify.cpp
     src/importerfactories.cpp
     src/jsoncodec.cpp
+    src/labeltext.cpp
     src/pdfimporter.cpp
     src/pointimporters.cpp
     src/tomlcodec.cpp)

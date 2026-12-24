@@ -1,7 +1,9 @@
 #include "diagramimporterclasses.h"
+#include "labeltext.h"
 
 #include "vigine/format/diagrammodel.h"
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstddef>
@@ -10,6 +12,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace vigine::format
@@ -217,8 +220,48 @@ void addDotChain(DiagramModel &model, std::string_view stmt, std::string_view op
     }
 }
 
+// The statements of a DOT body, parted by ';' or a line's end; what stands in brackets or in quotes
+// is not parted.
+std::vector<std::string_view> dotStatements(std::string_view body)
+{
+    std::vector<std::string_view> statements;
+    std::size_t start = 0;
+    int brackets      = 0;
+    bool quoted       = false;
+    for (std::size_t index = 0; index <= body.size(); ++index)
+    {
+        const char letter = index < body.size() ? body[index] : '\0';
+        if (letter == '"' && (index == 0 || body[index - 1] != '\\'))
+            quoted = !quoted;
+        else if (!quoted && letter == '[')
+            ++brackets;
+        else if (!quoted && letter == ']' && brackets > 0)
+            --brackets;
+        const bool parts = !quoted && brackets == 0 && (letter == ';' || letter == '\n');
+        if (index < body.size() && !parts)
+            continue;
+        if (const std::string_view statement = trim(body.substr(start, index - start));
+            !statement.empty())
+            statements.push_back(statement);
+        start = index + 1;
+    }
+    return statements;
+}
+
+// "graph", "node" and "edge", in letters of any size, set attributes for all that follows; a node
+// of such a name is written in quotes.
+bool setsDotAttributes(std::string_view name)
+{
+    std::string word{trim(name)};
+    std::transform(word.begin(), word.end(), word.begin(),
+                   [](unsigned char letter) { return static_cast<char>(std::tolower(letter)); });
+    return word == "graph" || word == "node" || word == "edge";
+}
+
 void addDotNodeStatement(DiagramModel &model, std::string_view stmt, std::size_t bracket)
 {
+    if (setsDotAttributes(stmt.substr(0, bracket)))
+        return;
     const std::string id = unquote(trim(stmt.substr(0, bracket)));
     model.addNode(id, bracketLabel(stmt, bracket));
 }
@@ -235,10 +278,9 @@ std::optional<DiagramModel> DotImporter::import(std::string_view text) const
         body = body.substr(open + 1, close - open - 1);
     }
 
-    for (const std::string_view raw : splitAny(body, ";\n"))
+    for (const std::string_view stmt : dotStatements(body))
     {
-        const std::string_view stmt = trim(raw);
-        if (stmt.empty() || stmt == "{" || stmt == "}")
+        if (stmt == "{" || stmt == "}")
         {
             continue;
         }
@@ -654,16 +696,7 @@ std::string jsonScalarText(const nlohmann::json &value)
     return {};
 }
 
-std::string truncateLabel(std::string text)
-{
-    constexpr std::size_t kMaxLabel = 28;
-    if (text.size() > kMaxLabel)
-    {
-        text.resize(kMaxLabel - 2);
-        text += "..";
-    }
-    return text;
-}
+std::string truncateLabel(std::string text) { return cutLabel(std::move(text), 28); }
 
 constexpr int kJsonMaxDepth         = 12;
 constexpr std::size_t kJsonMaxNodes = 256;

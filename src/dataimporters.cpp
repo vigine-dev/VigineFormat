@@ -1,4 +1,5 @@
 #include "diagramimporterclasses.h"
+#include "labeltext.h"
 
 #include "vigine/format/diagrammodel.h"
 
@@ -12,6 +13,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 // The amalgamated single-header YAML backend defines its implementation in
 // exactly this translation unit; everything stays an implementation detail.
@@ -27,16 +29,7 @@ namespace vigine::format
 {
 namespace
 {
-std::string truncateLabel(std::string text)
-{
-    constexpr std::size_t kMaxLabel = 40;
-    if (text.size() > kMaxLabel)
-    {
-        text.resize(kMaxLabel - 2);
-        text += "..";
-    }
-    return text;
-}
+std::string truncateLabel(std::string text) { return cutLabel(std::move(text), 40); }
 
 // rapidyaml aborts through its callbacks on malformed input by default; route
 // every error flavour into an exception the importer can catch instead.

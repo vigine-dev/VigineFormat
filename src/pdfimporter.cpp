@@ -1,3 +1,4 @@
+#include "labeltext.h"
 #include "pdfimporterclass.h"
 
 #include "vigine/format/diagrammodel.h"
@@ -8,6 +9,7 @@
 #include <pdfio.h>
 #include <string>
 #include <sys/types.h> // IWYU pragma: keep
+#include <utility>
 #include <vector>
 
 namespace vigine::format
@@ -18,17 +20,11 @@ namespace
 {
 std::string truncateLabel(std::string text)
 {
-    constexpr std::size_t kMaxLabel = 40;
     // Control bytes inside a run would garble the SDF label.
     for (char &ch : text)
         if (static_cast<unsigned char>(ch) < 0x20)
             ch = ' ';
-    if (text.size() > kMaxLabel)
-    {
-        text.resize(kMaxLabel - 2);
-        text += "..";
-    }
-    return text;
+    return cutLabel(std::move(text), 40);
 }
 
 // The default pdfio error handler prints and aborts the open; recording the

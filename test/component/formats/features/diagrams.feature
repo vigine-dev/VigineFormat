@@ -40,7 +40,7 @@ Feature: A diagram kept as text is read into nodes and edges
       edge b -- c
       """
 
-  @Req:REQ_FORMAT_diagram_002 @TC:FORMAT_diagram_0003 @Defect:dot-attributes-are-taken-for-nodes
+  @Req:REQ_FORMAT_diagram_002 @TC:FORMAT_diagram_0003
   Scenario: What a DOT graph sets for all its nodes and edges is no node of it
     Given the file "boxes.dot"
       """
@@ -425,7 +425,7 @@ Feature: A diagram kept as text is read into nodes and edges
       | toml | long.toml | note = "the map of a project is drawn from the store it was read into" |
       | openapi | long.json | {"openapi": "3.0.0", "info": {"title": "the map of a project is drawn from the store it was read into"}, "paths": {"/goods": {}}} |
 
-  @Req:REQ_FORMAT_diagram_017 @TC:FORMAT_diagram_0020 @Defect:a-cut-label-ends-in-half-a-letter
+  @Req:REQ_FORMAT_diagram_017 @TC:FORMAT_diagram_0020
   Scenario Outline: A long value of <form> in Ukrainian is cut between two letters
     Given the file "<name>" that says "<text>"
     When the program reads it as the diagram "<form>"

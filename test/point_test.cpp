@@ -124,3 +124,21 @@ VIGINE_TEST(Identify, ThreeDMagicAndExtensions)
     VIGINE_EXPECT_EQ(identifyExtension("scan.xyz"), KnownFormat::Xyz);
 }
 } // namespace
+
+VIGINE_TEST(ObjImporter, AnEdgeOfTwoFacesIsGivenOnce)
+{
+    const auto cloud = createObjImporter()->import(
+        "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 1 1 0\nf 1 2 3\nf 3 2 4\n");
+    VIGINE_ASSERT_TRUE(cloud.has_value());
+    VIGINE_EXPECT_EQ(cloud->edges().size(), 5u);
+}
+
+VIGINE_TEST(PlyImporter, AnEdgeOfTwoFacesIsGivenOnce)
+{
+    const auto cloud = createPlyImporter()->import(
+        "ply\nformat ascii 1.0\nelement vertex 4\nproperty float x\nproperty float y\n"
+        "property float z\nelement face 2\nproperty list uchar int vertex_indices\nend_header\n"
+        "0 0 0\n1 0 0\n0 1 0\n1 1 0\n3 0 1 2\n3 2 1 3\n");
+    VIGINE_ASSERT_TRUE(cloud.has_value());
+    VIGINE_EXPECT_EQ(cloud->edges().size(), 5u);
+}

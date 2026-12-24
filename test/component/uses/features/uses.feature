@@ -69,7 +69,7 @@ Feature: VigineFormat as the engine uses it
     And it says "toml_place" is true
     And it says "toml_reason" is true
 
-  @Req:REQ_FORMAT_uses_010 @TC:FORMAT_uses_0009 @Defect:format-edge-of-two-faces-is-given-twice
+  @Req:REQ_FORMAT_uses_010 @TC:FORMAT_uses_0009
   Scenario: An edge two faces of a 3D file share is given once
     Given the uses program of the build
     When it runs "pyramid"

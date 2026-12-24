@@ -11,6 +11,7 @@
 #include <optional>
 #include <string_view>
 #include <system_error>
+#include <unordered_set>
 #include <vector>
 
 namespace vigine::format
@@ -99,14 +100,43 @@ bool parseIndex(std::string_view token, long &out)
     return result.ec == std::errc{};
 }
 
-void addPolygonEdges(PointCloud &cloud, const std::vector<std::uint32_t> &polygon)
+// Adds the edges of a form's faces: one that two faces share is added once.
+class FaceEdges
 {
-    if (polygon.size() < 2 || cloud.edges().size() >= kMaxEdges)
+  public:
+    explicit FaceEdges(PointCloud &cloud) : _cloud{cloud} {}
+
+    void add(const std::vector<std::uint32_t> &face)
+    {
+        if (face.size() < 2 || _cloud.edges().size() >= kMaxEdges)
+            return;
+        for (std::size_t index = 0; index + 1 < face.size(); ++index)
+            addOnce(face[index], face[index + 1]);
+        if (face.size() > 2)
+            addOnce(face.back(), face.front());
+    }
+
+  private:
+    void addOnce(std::uint32_t from, std::uint32_t to)
+    {
+        const auto [low, high] = std::minmax(from, to);
+        if (_added.insert((static_cast<std::uint64_t>(high) << 32U) | low).second)
+            _cloud.addEdge(from, to);
+    }
+
+    PointCloud &_cloud;
+    std::unordered_set<std::uint64_t> _added;
+};
+
+// The edges of the triangle whose corners were added last; no other triangle shares them.
+void addEdgesOfLastTriangle(PointCloud &cloud)
+{
+    if (cloud.edges().size() >= kMaxEdges)
         return;
-    for (std::size_t index = 0; index + 1 < polygon.size(); ++index)
-        cloud.addEdge(polygon[index], polygon[index + 1]);
-    if (polygon.size() > 2)
-        cloud.addEdge(polygon.back(), polygon.front());
+    const auto first = static_cast<std::uint32_t>(cloud.points().size() - 3);
+    cloud.addEdge(first, first + 1);
+    cloud.addEdge(first + 1, first + 2);
+    cloud.addEdge(first + 2, first);
 }
 
 std::uint32_t readU32LE(const unsigned char *bytes)
@@ -128,6 +158,7 @@ float readF32LE(const unsigned char *bytes)
 std::optional<PointCloud> ObjImporter::import(std::string_view data) const
 {
     PointCloud cloud;
+    FaceEdges edges{cloud};
     forEachLine(data, [&](std::string_view line) {
         if (line.empty() || line.front() == '#' || cloud.points().size() >= kMaxPoints)
             return;
@@ -153,7 +184,7 @@ std::optional<PointCloud> ObjImporter::import(std::string_view data) const
                     return;
                 polygon.push_back(static_cast<std::uint32_t>(resolved));
             }
-            addPolygonEdges(cloud, polygon);
+            edges.add(polygon);
         }
     });
     if (cloud.points().empty())
@@ -166,7 +197,7 @@ namespace
 std::optional<PointCloud> importAsciiStl(std::string_view data)
 {
     PointCloud cloud;
-    std::vector<std::uint32_t> triangle;
+    std::size_t corners = 0;
     forEachLine(data, [&](std::string_view line) {
         if (cloud.points().size() >= kMaxPoints)
             return;
@@ -176,13 +207,9 @@ std::optional<PointCloud> importAsciiStl(std::string_view data)
         Vec3f point;
         if (!parseVec3(tokens[1], tokens[2], tokens[3], point))
             return;
-        triangle.push_back(static_cast<std::uint32_t>(cloud.points().size()));
         cloud.addPoint(point);
-        if (triangle.size() == 3)
-        {
-            addPolygonEdges(cloud, triangle);
-            triangle.clear();
-        }
+        if (++corners % 3 == 0)
+            addEdgesOfLastTriangle(cloud);
     });
     if (cloud.points().empty())
         return std::nullopt;
@@ -206,15 +233,13 @@ std::optional<PointCloud> importBinaryStl(std::string_view data)
     for (std::uint32_t index = 0; index < bounded; ++index)
     {
         const unsigned char *record = bytes + 84 + static_cast<std::size_t>(index) * 50;
-        std::vector<std::uint32_t> triangle;
         for (std::size_t corner = 0; corner < 3; ++corner)
         {
             const unsigned char *vertex = record + 12 + corner * 12; // skip the normal
-            triangle.push_back(static_cast<std::uint32_t>(cloud.points().size()));
             cloud.addPoint(
                 Vec3f{readF32LE(vertex), readF32LE(vertex + 4), readF32LE(vertex + 8)});
         }
-        addPolygonEdges(cloud, triangle);
+        addEdgesOfLastTriangle(cloud);
     }
     if (cloud.points().empty())
         return std::nullopt;
@@ -289,6 +314,7 @@ PlyHeader parsePlyHeader(std::string_view header)
 PointCloud readPlyBody(std::string_view body, const PlyHeader &header)
 {
     PointCloud cloud;
+    FaceEdges edges{cloud};
     std::size_t consumedVertices = 0;
     std::size_t consumedFaces    = 0;
     forEachLine(body, [&](std::string_view line) {
@@ -320,7 +346,7 @@ PointCloud readPlyBody(std::string_view body, const PlyHeader &header)
                     return;
                 polygon.push_back(static_cast<std::uint32_t>(vertex));
             }
-            addPolygonEdges(cloud, polygon);
+            edges.add(polygon);
             ++consumedFaces;
         }
     });
