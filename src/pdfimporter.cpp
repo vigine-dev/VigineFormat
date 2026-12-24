@@ -111,6 +111,13 @@ std::vector<std::string> firstTextRuns(pdfio_obj_t *page, std::size_t maxRuns)
     }
     return runs;
 }
+
+// Both separators on every system: Windows gives its paths with either of them.
+std::string nameOfTheFile(const std::string &path)
+{
+    const std::size_t separator = path.find_last_of("/\\");
+    return separator == std::string::npos ? path : path.substr(separator + 1);
+}
 } // namespace
 
 std::optional<DiagramModel> PdfImporter::importFile(const std::string &path,
@@ -122,12 +129,9 @@ std::optional<DiagramModel> PdfImporter::importFile(const std::string &path,
         return std::nullopt;
 
     DiagramModel model;
-    const char *title       = pdfioFileGetTitle(pdf);
-    std::string rootLabel   = (title != nullptr && title[0] != '\0') ? title : path;
-    const std::size_t slash = rootLabel.find_last_of('/');
-    if (title == nullptr || title[0] == '\0')
-        rootLabel = slash == std::string::npos ? rootLabel : rootLabel.substr(slash + 1);
-    model.addNode("doc", truncateLabel(rootLabel));
+    const char *title = pdfioFileGetTitle(pdf);
+    const bool titled = title != nullptr && title[0] != '\0';
+    model.addNode("doc", truncateLabel(titled ? std::string{title} : nameOfTheFile(path)));
 
     const std::size_t pageCount = pdfioFileGetNumPages(pdf);
     for (std::size_t pageIndex = 0; pageIndex < pageCount; ++pageIndex)
