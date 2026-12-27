@@ -127,14 +127,6 @@ run = "{tool:python} {repo_root}/../VigineTest/python/quality.py coverage --thre
 why = "The lines of the repository's own sources its unit tests run, in build/coverage/report.txt: under 80 percent the step fails."
 
 [[step]]
-id = "coverage-windows"
-timeout = 14400
-variant = "debug"
-systems = ["windows"]
-run = "{tool:python} {repo_root}/../VigineTest/python/quality.py coverage --threshold 80 --compiler {compiler} --jobs {jobs:4} --test-jobs {test_jobs:2} -- -DCMAKE_PREFIX_PATH={install} {settings} -DCMAKE_C_COMPILER={compiler}"
-why = "The lines of the repository's own sources its unit tests run, in build/coverage/report.txt: under 80 percent the step fails."
-
-[[step]]
 id = "scenarios"
 timeout = 14400
 variant = "debug"
@@ -151,6 +143,11 @@ why = "The compiler has no ThreadSanitizer for Windows."
 kind = "asan"
 systems = ["windows"]
 why = "Over the installed debug build AddressSanitizer of clang-cl does not build: a unit test ends at the link with «undefined symbol: __declspec(dllimport) _CrtSetDbgFlag», a program over the engine at the compile with «invalid argument '-MDd' not allowed with '-fsanitize=address'»."
+
+[[not_possible]]
+kind = "coverage"
+systems = ["windows"]
+why = "The build refuses it there today: CMake counts clang-cl as MSVC, and VigineSanitizer.cmake of VigineUnitTest stops the configure with «MSVC provides only the address sanitizer. 'coverage' requires Clang»."
 
 [[rule]]
 text = "The third-party code lives only inside the shared library; no third-party header or library is installed."

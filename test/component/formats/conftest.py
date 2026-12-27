@@ -17,14 +17,15 @@ RUN_WAIT = 120
 
 
 def the_program(repository):
-    """The program: the one VIGINEFORMAT_FORMATS names, else the newest of the repository's build."""
+    """The program: the one VIGINEFORMAT_FORMATS names, else the one of build/debug, then of build/release."""
     named = os.environ.get("VIGINEFORMAT_FORMATS")
     if named:
         return pathlib.Path(named)
-    found = [file for file in (repository / "build").rglob(PROGRAM) if file.is_file() and os.access(file, os.X_OK)]
-    if not found:
-        pytest.fail(f"no program {PROGRAM} in {repository / 'build'}: build the tree first, or set VIGINEFORMAT_FORMATS")
-    return max(found, key=lambda file: file.stat().st_mtime)
+    for kind in ("debug", "release"):
+        for file in sorted((repository / "build" / kind).rglob(PROGRAM)):
+            if file.is_file() and os.access(file, os.X_OK):
+                return file
+    pytest.fail(f"no program {PROGRAM} in build/debug or build/release of {repository}: build the tree first, or set VIGINEFORMAT_FORMATS")
 
 
 def of_the_text(docstring):

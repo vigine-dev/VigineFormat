@@ -25,11 +25,14 @@ def run(words, seconds, **more):
 
 
 def cache_of(repository):
-    """The names and values of the newest CMakeCache.txt of the repository's build."""
-    found = list((repository / "build").rglob("CMakeCache.txt"))
-    if not found:
-        pytest.fail(f"no build in {repository / 'build'}: build the tree first")
-    text = max(found, key=lambda file: file.stat().st_mtime).read_text(encoding="utf-8", errors="replace")
+    """The names and values of the CMakeCache.txt of build/debug, else of build/release."""
+    for kind in ("debug", "release"):
+        cache = repository / "build" / kind / "CMakeCache.txt"
+        if cache.is_file():
+            break
+    else:
+        pytest.fail(f"no build/debug or build/release in {repository}: build the tree first")
+    text = cache.read_text(encoding="utf-8", errors="replace")
     return dict(re.findall(r"^([A-Za-z0-9_]+):[A-Z]+=(.*)$", text, re.MULTILINE))
 
 
