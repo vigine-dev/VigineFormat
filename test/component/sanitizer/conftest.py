@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 from pytest_bdd import given, parsers, then, when
+from vigine_teststeps import network
 
 CONFIGURE_WAIT = 300
 BUILD_WAIT = 1800
@@ -60,7 +61,7 @@ def library_calls_it(world):
 @then("the uses program answers as a program of the address sanitizer")
 def program_answers(world):
     program = next(file for file in world["folder"].rglob("vigineformat_uses*") if file.suffix in ("", ".exe") and file.is_file())
-    environment = {**os.environ, "ASAN_OPTIONS": "help=1"}
+    environment = network.environment_beside(ASAN_OPTIONS="help=1")
     if os.name == "nt":  # the sanitizer's own library lies with the compiler
         compiler = pathlib.Path(world["cache"]["CMAKE_CXX_COMPILER"])
         runtimes = [str(folder) for folder in compiler.parent.parent.glob("lib/clang/*/lib/windows")]

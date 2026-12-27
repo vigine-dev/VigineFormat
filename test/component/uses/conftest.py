@@ -8,6 +8,7 @@ import subprocess
 
 import pytest
 from pytest_bdd import given, parsers, then, when
+from vigine_teststeps import network
 
 PROGRAM = "vigineformat_uses" + (".exe" if os.name == "nt" else "")
 RUN_WAIT = 120
@@ -31,7 +32,8 @@ def the_uses_program(world, driver):
 
 @when(parsers.parse('it runs "{command}"'))
 def it_runs(world, command):
-    done = subprocess.run([str(world["program"]), command], capture_output=True, text=True, timeout=RUN_WAIT, check=False)
+    done = subprocess.run([str(world["program"]), command], capture_output=True, text=True, timeout=RUN_WAIT, check=False,
+                          env=network.environment_beside())
     lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
     assert done.returncode == 0 and lines, f"{PROGRAM} {command} ended with {done.returncode}: {(done.stdout + done.stderr)[-600:]}"
     world["said"] = json.loads(lines[-1])
