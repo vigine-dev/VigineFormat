@@ -1,0 +1,122 @@
+# The tree of this repository's unit tests (docs/test-tree.md in VigineTest).
+# A change of a build file touches every group; a group's own paths are its area and the test files of its suites.
+
+[[group]]
+name = "unit/format/values"
+runs = "program"
+where = "vigineformat-test"
+filter = "DataValue.*:DataValueInterface.*"
+touched_by = [
+    "include/vigine/format/datavalue.h",
+    "include/vigine/format/idatavalue.h",
+    "include/vigine/format/idatavaluefactory.h",
+    "src/datavalue.cpp",
+    "test/datavalue_test.cpp",
+    "test/idatavalue_test.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
+
+[[group]]
+name = "unit/format/codecs"
+runs = "program"
+where = "vigineformat-test"
+filter = "JsonCodec.*:TomlCodec.*"
+touched_by = [
+    "include/vigine/format/jsoncodec.h",
+    "include/vigine/format/tomlcodec.h",
+    "src/jsoncodec.cpp",
+    "src/tomlcodec.cpp",
+    "test/jsoncodec_test.cpp",
+    "test/tomlcodec_test.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
+
+[[group]]
+name = "unit/format/identify"
+runs = "program"
+where = "vigineformat-test"
+filter = "Identify.*"
+touched_by = [
+    "include/vigine/format/identify.h",
+    "src/identify.cpp",
+    "test/identify_test.cpp",
+    "test/data_test.cpp",
+    "test/point_test.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
+
+[[group]]
+name = "unit/format/importers/data"
+runs = "program"
+where = "vigineformat-test"
+filter = "DataImporters.*:OpenApiImporter.*:TomlTreeImporter.*:YamlTreeImporter.*"
+touched_by = [
+    "include/vigine/format/diagramimporters.h",
+    "include/vigine/format/diagrammodel.h",
+    "src/dataimporters.cpp",
+    "src/importerfactories.cpp",
+    "src/diagrammodel.cpp",
+    "test/data_test.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
+
+[[group]]
+name = "unit/format/importers/diagrams"
+runs = "program"
+where = "vigineformat-test"
+filter = "DiagramImporters.*:DiagramModel.*:DotImporter.*:EdgeListImporter.*:FlameGraphImporter.*:GraphMlImporter.*:GraphQlImporter.*:JsonTreeImporter.*:LongLabels.*:MermaidImporter.*:PlantUmlImporter.*:ProtobufImporter.*:SqlErdImporter.*"
+touched_by = [
+    "include/vigine/format/diagramimporters.h",
+    "include/vigine/format/diagrammodel.h",
+    "src/diagramimporters.cpp",
+    "src/diagramimporterclasses.h",
+    "src/diagrammodel.cpp",
+    "src/labeltext.h",
+    "src/labeltext.cpp",
+    "src/importerfactories.cpp",
+    "test/diagram_test.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
+
+[[group]]
+name = "unit/format/importers/documents"
+runs = "program"
+where = "vigineformat-test"
+filter = "PdfImporter.*"
+touched_by = [
+    "include/vigine/format/documentimporters.h",
+    "src/pdfimporter.cpp",
+    "src/pdfimporterclass.h",
+    "src/importerfactories.cpp",
+    "test/pdf_test.cpp",
+    "test/tinypdf.h",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
+
+[[group]]
+name = "unit/format/importers/points"
+runs = "program"
+where = "vigineformat-test"
+filter = "ObjImporter.*:PlyImporter.*:StlImporter.*:VoxImporter.*:XyzImporter.*"
+touched_by = [
+    "include/vigine/format/pointcloud.h",
+    "src/pointimporters.cpp",
+    "src/pointimporterclasses.h",
+    "src/importerfactories.cpp",
+    "test/point_test.cpp",
+    "CMakeLists.txt",
+    "cmake",
+    "vigine.build.toml",
+]
